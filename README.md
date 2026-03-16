@@ -108,11 +108,11 @@ Les 3 containers doivent afficher le statut **healthy**.
 
 L'interface Swagger est accessible sur `http://localhost:8080/swagger-ui/index.html`.
 
-![Swagger UI — Vue d'ensemble](captures/swagger1.png)
+![Swagger UI — Vue d'ensemble](captures/Swagger1.png)
 
-![Section Produits — Endpoints CRUD](captures/swagger2.png)
+![Section Produits — Endpoints CRUD](captures/Swagger2.png)
 
-![Section Ventes et Authentification](captures/swagger3.png)
+![Section Ventes et Authentification](captures/Swagger3.png)
 
 La spécification OpenAPI 3.0 brute est disponible sur `http://localhost:8080/api-docs`.
 
