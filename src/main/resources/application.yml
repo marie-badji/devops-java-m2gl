@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: achat-en-ligne-ms
+
+  # Base de données
+  datasource:
+    url: jdbc:mysql://mysql:3306/achat_en_ligne_db?createDatabaseIfNotExist=true&useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # JPA / Hibernate
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Redis
+  data:
+    redis:
+      host: redis
+      port: 6379
+
+# Serveur
+server:
+  port: 8080
+
+# JWT
+app:
+  jwt:
+    secret: achat-en-ligne-groupeisi-secret-key-tres-longue-et-securisee-2024
+    expiration: 86400000
+
+# Swagger
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
