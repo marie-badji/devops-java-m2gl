@@ -1,6 +1,6 @@
-# achat-en-ligne-ms — Microservice Spring Boot + MySQL + Redis + Docker
+# Achat-en-ligne-ms — Microservice Spring Boot + MySQL + Redis + Docker
 
-> Microservice REST de gestion des achats, ventes et produits — déployé via Docker Compose avec Spring Boot, MySQL, Redis et JWT.
+> Microservice REST de gestion des achats, ventes et produits — déployé via Docker Compose avec Spring Boot, MySQL, Redis et JWT..
 
 ---
 
