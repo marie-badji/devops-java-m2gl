@@ -1,7 +1,8 @@
 package com.groupeisi.company.achatenlignems.exception;
 
-
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.MessageSource;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -10,10 +11,14 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
+import java.util.Locale;
 
 @RestControllerAdvice
+@RequiredArgsConstructor
 @Slf4j
 public class GlobalExceptionHandler {
+
+    private final MessageSource messageSource;
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
@@ -46,13 +51,17 @@ public class GlobalExceptionHandler {
         });
         log.error("[EXCEPTION] Validation échouée : {}", messages);
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                .body(new ErrorResponse(messages.toString(), HttpStatus.BAD_REQUEST, LocalDateTime.now()));
+                .body(new ErrorResponse(
+                        messageSource.getMessage("error.validation", null, Locale.FRENCH) + " | " + messages,
+                        HttpStatus.BAD_REQUEST, LocalDateTime.now()));
     }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGeneral(Exception ex) {
         log.error("[EXCEPTION] Erreur inattendue : {}", ex.getMessage(), ex);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(new ErrorResponse("Une erreur interne est survenue", HttpStatus.INTERNAL_SERVER_ERROR, LocalDateTime.now()));
+                .body(new ErrorResponse(
+                        messageSource.getMessage("error.internal", null, Locale.FRENCH),
+                        HttpStatus.INTERNAL_SERVER_ERROR, LocalDateTime.now()));
     }
 }

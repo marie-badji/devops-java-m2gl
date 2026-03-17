@@ -14,11 +14,13 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +32,7 @@ public class VentesService {
     private final ProduitsRepository produitsRepository;
     private final UserAccountRepository userAccountRepository;
     private final VentesMapper ventesMapper;
+    private final MessageSource messageSource;
 
     @Cacheable(value = "ventes")
     @Transactional(readOnly = true)
@@ -41,7 +44,8 @@ public class VentesService {
     @Transactional(readOnly = true)
     public VentesDTO findById(Long id) {
         Ventes vente = ventesRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Vente non trouvée avec l'id : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        messageSource.getMessage("vente.not.found", new Object[]{id}, Locale.FRENCH)));
         return ventesMapper.toDTO(vente);
     }
 
@@ -63,18 +67,20 @@ public class VentesService {
     @CacheEvict(value = {"ventes", "produits", "produit"}, allEntries = true)
     public VentesDTO create(VentesDTO dto) {
         Produits produit = produitsRepository.findById(dto.getProductId())
-                .orElseThrow(() -> new ResourceNotFoundException("Produit non trouvé avec l'id : " + dto.getProductId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        messageSource.getMessage("produit.not.found", new Object[]{dto.getProductId()}, Locale.FRENCH)));
 
-        // Log métier important : vérification du stock
         if (produit.getStock() < dto.getQuantity()) {
             log.warn("Stock insuffisant pour le produit {} : stock={}, demandé={}",
                     produit.getRef(), produit.getStock(), dto.getQuantity());
-            throw new BusinessException("Stock insuffisant pour la vente. Disponible : " + produit.getStock()
-                    + ", Demandé : " + dto.getQuantity());
+            throw new BusinessException(
+                    messageSource.getMessage("vente.stock.insuffisant",
+                            new Object[]{produit.getStock(), dto.getQuantity()}, Locale.FRENCH));
         }
 
         UserAccount user = userAccountRepository.findById(dto.getUserId())
-                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé avec l'id : " + dto.getUserId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        messageSource.getMessage("user.not.found", new Object[]{dto.getUserId()}, Locale.FRENCH)));
 
         produit.setStock(produit.getStock() - dto.getQuantity());
         produitsRepository.save(produit);
@@ -90,16 +96,19 @@ public class VentesService {
     @CacheEvict(value = {"vente", "ventes"}, allEntries = true)
     public VentesDTO update(Long id, VentesDTO dto) {
         Ventes vente = ventesRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Vente non trouvée avec l'id : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        messageSource.getMessage("vente.not.found", new Object[]{id}, Locale.FRENCH)));
         ventesMapper.updateEntityFromDTO(dto, vente);
         if (dto.getProductId() != null) {
             Produits produit = produitsRepository.findById(dto.getProductId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Produit non trouvé avec l'id : " + dto.getProductId()));
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            messageSource.getMessage("produit.not.found", new Object[]{dto.getProductId()}, Locale.FRENCH)));
             vente.setProduct(produit);
         }
         if (dto.getUserId() != null) {
             UserAccount user = userAccountRepository.findById(dto.getUserId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé avec l'id : " + dto.getUserId()));
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            messageSource.getMessage("user.not.found", new Object[]{dto.getUserId()}, Locale.FRENCH)));
             vente.setUser(user);
         }
         return ventesMapper.toDTO(ventesRepository.save(vente));
@@ -108,7 +117,8 @@ public class VentesService {
     @CacheEvict(value = {"vente", "ventes"}, allEntries = true)
     public void delete(Long id) {
         if (!ventesRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Vente non trouvée avec l'id : " + id);
+            throw new ResourceNotFoundException(
+                    messageSource.getMessage("vente.not.found", new Object[]{id}, Locale.FRENCH));
         }
         ventesRepository.deleteById(id);
     }

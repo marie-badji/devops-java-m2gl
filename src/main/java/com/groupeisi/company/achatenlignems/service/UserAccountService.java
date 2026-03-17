@@ -1,6 +1,5 @@
 package com.groupeisi.company.achatenlignems.service;
 
-
 import com.groupeisi.company.achatenlignems.dto.UserAccountDTO;
 import com.groupeisi.company.achatenlignems.entities.UserAccount;
 import com.groupeisi.company.achatenlignems.exception.ResourceAlreadyExistsException;
@@ -11,11 +10,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.CachePut;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.context.MessageSource;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Locale;
 
 @Service
 @RequiredArgsConstructor
@@ -25,6 +26,7 @@ public class UserAccountService {
     private final UserAccountRepository userAccountRepository;
     private final UserAccountMapper userAccountMapper;
     private final PasswordEncoder passwordEncoder;
+    private final MessageSource messageSource;
 
     @Cacheable(value = "users")
     @Transactional(readOnly = true)
@@ -36,14 +38,16 @@ public class UserAccountService {
     @Transactional(readOnly = true)
     public UserAccountDTO findById(Long id) {
         UserAccount user = userAccountRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé avec l'id : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        messageSource.getMessage("user.not.found", new Object[]{id}, Locale.FRENCH)));
         return userAccountMapper.toDTO(user);
     }
 
     @CacheEvict(value = "users", allEntries = true)
     public UserAccountDTO create(UserAccountDTO dto) {
         if (userAccountRepository.existsByEmail(dto.getEmail())) {
-            throw new ResourceAlreadyExistsException("Un utilisateur avec cet email existe déjà : " + dto.getEmail());
+            throw new ResourceAlreadyExistsException(
+                    messageSource.getMessage("user.already.exists", new Object[]{dto.getEmail()}, Locale.FRENCH));
         }
         UserAccount user = userAccountMapper.toEntity(dto);
         user.setPassword(passwordEncoder.encode(dto.getPassword()));
@@ -55,9 +59,11 @@ public class UserAccountService {
     @CacheEvict(value = "users", allEntries = true)
     public UserAccountDTO update(Long id, UserAccountDTO dto) {
         UserAccount user = userAccountRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Utilisateur non trouvé avec l'id : " + id));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        messageSource.getMessage("user.not.found", new Object[]{id}, Locale.FRENCH)));
         if (!user.getEmail().equals(dto.getEmail()) && userAccountRepository.existsByEmail(dto.getEmail())) {
-            throw new ResourceAlreadyExistsException("Email déjà utilisé : " + dto.getEmail());
+            throw new ResourceAlreadyExistsException(
+                    messageSource.getMessage("user.email.already.used", new Object[]{dto.getEmail()}, Locale.FRENCH));
         }
         userAccountMapper.updateEntityFromDTO(dto, user);
         if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
@@ -69,7 +75,8 @@ public class UserAccountService {
     @CacheEvict(value = {"user", "users"}, allEntries = true)
     public void delete(Long id) {
         if (!userAccountRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Utilisateur non trouvé avec l'id : " + id);
+            throw new ResourceNotFoundException(
+                    messageSource.getMessage("user.not.found", new Object[]{id}, Locale.FRENCH));
         }
         userAccountRepository.deleteById(id);
     }
